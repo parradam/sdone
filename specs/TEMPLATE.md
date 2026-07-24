@@ -56,6 +56,8 @@ Errors:   400 invalid type, 409 duplicate name
 - [ ] Each maps to something that can be verified
 - [ ] Include the test expectation: "unit tests for X, integration test for Y"
 
+## Resolved decisions
+
 ## Open questions
 
 - Anything unresolved. Claude should ask rather than assume.
