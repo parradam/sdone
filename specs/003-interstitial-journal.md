@@ -1,6 +1,6 @@
 # 003: Interstitial journal
 
-**Status:** Draft — ready to implement ([004 app-shell implementation](004-app-shell-implementation.md) is done)
+**Status:** Done
 **Owner:** Adam
 **Related:** ARCHITECTURE.md, CLAUDE.md, DECISIONS.md, specs/001-scaffolding-backend.md, specs/004-app-shell-implementation.md, mockups/002-app-shell/01-sidebar-cool-slate.html
 
@@ -191,40 +191,67 @@ rendered polite-error / disabled-composer state instead.
 
 ## Acceptance criteria
 
-- [ ] `InterstitialNote` model + migration exist; `alembic upgrade head` applies
+- [x] `InterstitialNote` model + migration exist; `alembic upgrade head` applies
       cleanly. **Unit tests** for defaults (`created_at` set, `edited_at` None),
       body trimming, empty-body rejection, and max-length rejection.
-- [ ] `highlight_todo` Jinja filter highlights a standalone `todo`/`TODO`
+- [x] `highlight_todo` Jinja filter highlights a standalone `todo`/`TODO`
       followed by a colon or space, ignores it inside a longer word
       (`todos`/`todolist`), and HTML-escapes the body. **Unit tests** (table-driven,
       incl. an XSS/escaping case).
-- [ ] `GET /journal` returns 200 HTML with the composer. **Integration test**
+- [x] `GET /journal` returns 200 HTML with the composer. **Integration test**
       via `TestClient`.
-- [ ] `POST /journal/notes` with a valid body creates one note and returns its
+- [x] `POST /journal/notes` with a valid body creates one note and returns its
       row partial; with an empty/whitespace body returns 422 with an inline error
       and creates no note. **Integration tests.**
-- [ ] `GET /journal/notes?before=<id>` returns only older notes, correctly
+- [x] `GET /journal/notes?before=<id>` returns only older notes, correctly
       ordered, respecting the page size (keyset pagination). **Integration test.**
-- [ ] `PUT /journal/notes/{id}` updates the body and marks the note `edited`
+- [x] `PUT /journal/notes/{id}` updates the body and marks the note `edited`
       (sets `edited_at`; partial shows the marker). **Integration test.**
-- [ ] Empty state renders the composer only; DB-error state renders a polite
+- [x] Empty state renders the composer only; DB-error state renders a polite
       message with entry disabled (`get_db` overridden to raise). **Integration
       tests.**
-- [ ] Notes render newest-at-bottom with sticky day headers and a divider when
+- [x] Notes render newest-at-bottom with sticky day headers and a divider when
       the date changes. **Verified manually / via browser MCP.**
-- [ ] Composer shows a live current time that finalises on submit; scrolling up
+- [x] Composer shows a live current time that finalises on submit; scrolling up
       loads older notes and preserves scroll position. **Verified manually / via
       browser MCP.**
-- [ ] `ruff check` and `mypy .` pass on all new code.
+- [x] `ruff check` and `mypy .` pass on all new code.
 
 ## Open questions
 
-- Page size for the initial load and each scroll-up fetch (proposed: 50).
-- Maximum note body length (proposed: ~2000 chars) — confirm.
-- Keyset cursor on `id` alone vs `(created_at, id)`. `id` is simplest and stable;
-  `(created_at, id)` only matters if notes can be back-dated (they can't yet).
-- Should spec 004 be authored/implemented before 003 work begins? (Yes — 003 is
-  blocked on it.)
+- Page size for the initial load and each scroll-up fetch: **50**, as proposed.
+- Maximum note body length: **2000 chars**, as proposed.
+- Keyset cursor on `id` alone vs `(created_at, id)`: **`id` alone**, as proposed —
+  notes cannot be back-dated in this spec's scope.
+- Should spec 004 be authored/implemented before 003 work begins? (Yes — 003 was
+  blocked on it, and 004 was already done.)
+- Header-date timezone (carried over from spec 004): partially resolved for
+  notes. `InterstitialNote.created_at` is stored and rendered server-side in
+  UTC, but the composer's live clock uses the browser's local time — the two
+  disagreed by the UTC offset (caught during manual verification). Fixed by
+  having `journal.js` rewrite each note's displayed `HH:MM` to local time
+  client-side (`data-local-time` attribute, same clock the composer already
+  uses), so both always agree. **Still open:** the sticky day-header grouping
+  is computed server-side from the UTC date (`_annotate_days` in
+  `routers/journal.py`), so a note near local midnight can land under the
+  "wrong" day header for a user whose local date has already rolled over (or
+  not yet). No user/timezone system exists yet (see spec 001, out of scope),
+  so a full fix — computing day boundaries in the user's timezone — is
+  deferred to the auth spec.
+- Two implementation issues surfaced during manual verification, not called out
+  in the original plan, and are now documented in `ARCHITECTURE.md`:
+  - **pysqlite transaction isolation**: without disabling `pysqlite`'s own
+    implicit transaction handling, a SQLAlchemy `ROLLBACK` can silently fail to
+    undo data inserted inside a released `SAVEPOINT`. This was latent since
+    spec 001 but only surfaced once this spec added the first write path
+    (`InterstitialNote`); fixed in both `app/db/session.py` and
+    `tests/conftest.py`.
+  - **htmx 422 fragments need a manual swap**: htmx's default
+    `htmx:responseError` handling never swaps in the response body, even with
+    `HX-Retarget`/`HX-Reswap` headers set — it only fires the error event.
+    `static/js/journal.js` listens for that event and finishes the swap with
+    `htmx.swap()` so the composer's and edit form's inline validation errors
+    actually render.
 
 ## Implementation plan
 

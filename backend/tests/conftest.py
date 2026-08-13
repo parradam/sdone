@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -28,6 +28,18 @@ def engine() -> Iterator[Engine]:
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
+
+    # See app/db/session.py: pysqlite's implicit transaction handling must be
+    # disabled so SQLAlchemy's SAVEPOINT-based test isolation actually rolls
+    # back writes made through the ``db_session`` fixture.
+    @event.listens_for(eng, "connect")
+    def _sqlite_disable_pysqlite_transaction_handling(dbapi_connection: object, connection_record: object) -> None:  # noqa: ARG001
+        dbapi_connection.isolation_level = None  # type: ignore[attr-defined]
+
+    @event.listens_for(eng, "begin")
+    def _sqlite_begin(conn: object) -> None:
+        conn.exec_driver_sql("BEGIN")  # type: ignore[attr-defined]
+
     Base.metadata.create_all(eng)
     yield eng
     eng.dispose()

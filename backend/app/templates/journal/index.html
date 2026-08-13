@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mx-auto flex h-full max-w-2xl flex-col">
+  {% if error %}
+  <div class="rise rounded-2xl border border-line bg-surface p-8 text-center">
+    <p class="font-serif text-lg font-semibold text-ink">Journal is unavailable</p>
+    <p class="mt-2 text-sm text-ink-soft">Something went wrong loading your notes. Please try again shortly.</p>
+  </div>
+  {% else %}
+  <ol id="notes-list" class="scroll-quiet flex flex-1 flex-col gap-5 overflow-y-auto py-2">
+    {% include "journal/_notes.html" %}
+  </ol>
+  {% endif %}
+  {% include "journal/_composer.html" %}
+</div>
+{% endblock %}
+
+{% block body_end %}
+<script src="/static/js/journal.js" defer></script>
+{% endblock %}

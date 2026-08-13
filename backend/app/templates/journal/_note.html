@@ -1,0 +1,15 @@
+<li id="note-{{ note.id }}" class="note-row group{% if editing %} is-editing{% endif %}" data-note-id="{{ note.id }}"{% if oob %} hx-swap-oob="beforeend:#notes-list"{% endif %}>
+  <div class="note-display flex items-start justify-between gap-3">
+    <div class="min-w-0 flex-1">
+      <p class="flex items-center gap-2 text-[0.72rem] tabular-nums text-ink-faint">
+        <span data-local-time="{{ note.created_at.isoformat() }}">{{ note.created_at.strftime("%H:%M") }}</span>
+        {% if note.edited_at %}<span class="italic">edited</span>{% endif %}
+      </p>
+      <p class="mt-1 font-serif text-[0.95rem] leading-relaxed text-ink-soft">{{ note.body|highlight_todo }}</p>
+    </div>
+    <button type="button"
+      class="note-edit-trigger shrink-0 text-[0.72rem] font-medium text-ink-faint opacity-0 transition-opacity hover:text-accent-ink group-hover:opacity-100"
+      onclick="this.closest('.note-row').classList.add('is-editing')">Edit</button>
+  </div>
+  {% include "journal/_note_edit.html" %}
+</li>
