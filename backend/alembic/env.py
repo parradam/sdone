@@ -7,7 +7,7 @@ from app.core.config import get_settings
 from app.db.base import Base
 
 # Import models here so that Base.metadata is fully populated for autogenerate.
-# (No models yet; add imports as feature specs introduce them.)
+import app.models  # noqa: F401,E402
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

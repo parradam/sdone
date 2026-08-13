@@ -1,0 +1,17 @@
+<form id="composer" hx-post="/journal/notes" hx-target="#notes-list" hx-swap="beforeend"
+      hx-on::after-request="if(event.detail.successful){this.reset()}"
+      class="mt-4 shrink-0 rounded-2xl border border-line bg-surface p-4">
+  {% if form_error %}
+  <p class="mb-2 text-sm text-red-600" role="alert">{{ form_error }}</p>
+  {% endif %}
+  <div class="flex items-start gap-3">
+    <p class="mt-2.5 w-12 shrink-0 text-[0.72rem] tabular-nums text-ink-faint" data-journal-clock>--:--</p>
+    <textarea name="body" rows="2" maxlength="2000"
+      placeholder="Note something down… (try &ldquo;todo: &hellip;&rdquo; to flag a follow-up)"
+      class="min-w-0 flex-1 resize-none rounded-lg border border-line bg-bg px-3 py-2 text-[0.95rem] leading-relaxed text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+      {% if disabled %}disabled{% endif %}>{{ body_value or "" }}</textarea>
+    <button type="submit"
+      class="shrink-0 rounded-lg bg-accent px-3.5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+      {% if disabled %}disabled{% endif %}>Add</button>
+  </div>
+</form>

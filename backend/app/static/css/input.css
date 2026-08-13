@@ -78,3 +78,23 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Journal note rows toggle between a display view and an inline edit form */
+.note-row .note-edit-form {
+  display: none;
+}
+.note-row.is-editing .note-edit-form {
+  display: flex;
+}
+.note-row.is-editing .note-display {
+  display: none;
+}
+
+/* Standalone "todo" highlight (highlight_todo Jinja filter) */
+mark.todo-flag {
+  border-radius: 0.25rem;
+  background-color: var(--accent-soft);
+  color: var(--accent-ink);
+  padding-inline: 0.15em;
+  font-weight: 600;
+}

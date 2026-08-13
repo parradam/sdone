@@ -1,0 +1,12 @@
+<form class="note-edit-form mt-2 flex flex-col gap-2"
+      hx-put="/journal/notes/{{ note.id }}" hx-target="#note-{{ note.id }}" hx-swap="outerHTML">
+  {% if form_error %}<p class="text-sm text-red-600" role="alert">{{ form_error }}</p>{% endif %}
+  <textarea name="body" rows="3" maxlength="2000"
+    class="w-full resize-none rounded-lg border border-accent bg-bg px-3 py-2 text-[0.95rem] leading-relaxed text-ink focus:outline-none"
+  >{{ body_value if editing else note.body }}</textarea>
+  <div class="flex gap-2">
+    <button type="submit" class="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-white">Save</button>
+    <button type="button" class="rounded-lg px-3 py-1.5 text-sm text-ink-soft hover:text-ink"
+      onclick="this.closest('.note-row').classList.remove('is-editing')">Cancel</button>
+  </div>
+</form>
