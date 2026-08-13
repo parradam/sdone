@@ -37,6 +37,7 @@ backend/
         _notes.html      a page of day-grouped rows + reverse-infinite-scroll sentinel
         _note.html       single note row (display + inline edit form)
         _note_edit.html  the inline edit form fragment, included by _note.html
+        _day_divider.html  a sticky day header row, shared by _notes.html and create_note
         _composer.html   the new-note composer (live clock, validation error display)
     static/
       css/input.css      Tailwind entry (OKLCH tokens, quiet scrollbars, pulse/rise, reduced-motion,

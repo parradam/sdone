@@ -252,6 +252,17 @@ rendered polite-error / disabled-composer state instead.
     `static/js/journal.js` listens for that event and finishes the swap with
     `htmx.swap()` so the composer's and edit form's inline validation errors
     actually render.
+  - **missing day divider on same-day post across a day boundary**: `POST
+    /journal/notes` rendered only `journal/_note.html` (a single row), never
+    the day divider that `_notes.html` inserts on full loads and pagination.
+    A note posted on a new calendar day (e.g. after the previous note was
+    from "yesterday") appeared without its day header until the page was
+    refreshed. Fixed by extracting the divider markup into
+    `journal/_day_divider.html`, shared by `_notes.html` and `create_note`;
+    the handler now looks up the previously most recent note's day before
+    inserting and prepends the divider when the day has changed. Covered by
+    `test_post_creates_note_includes_day_divider_when_day_has_changed` /
+    `..._omits_day_divider_when_day_is_unchanged` in `tests/test_journal_api.py`.
 
 ## Implementation plan
 

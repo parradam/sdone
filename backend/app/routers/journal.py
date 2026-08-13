@@ -102,11 +102,21 @@ def create_note(request: Request, db: DbSession, body: Annotated[str, Form()] = 
         response.headers["HX-Reswap"] = "outerHTML"
         return response
 
+    last_note = db.execute(
+        select(InterstitialNote).order_by(InterstitialNote.id.desc()).limit(1),
+    ).scalar_one_or_none()
+    last_day = last_note.created_at.date() if last_note else None
+
     db.add(note)
     db.commit()
     db.refresh(note)
 
     row_html = templates.get_template("journal/_note.html").render({"request": request, "note": note})
+    if note.created_at.date() != last_day:
+        divider_html = templates.get_template("journal/_day_divider.html").render(
+            {"request": request, "day_label": _day_label(note.created_at.date())},
+        )
+        row_html = divider_html + row_html
     return HTMLResponse(row_html, status_code=201)
 
 
