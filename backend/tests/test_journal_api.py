@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 from http import HTTPStatus
 from typing import TYPE_CHECKING
 
@@ -45,6 +46,34 @@ def test_post_creates_note_and_returns_row_partial(client: TestClient, db_sessio
     assert response.status_code == HTTPStatus.CREATED
     assert "first note" in response.text
     assert db_session.query(InterstitialNote).count() == 1
+
+
+def test_post_creates_note_includes_day_divider_when_day_has_changed(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    """A note posted on a new calendar day must carry its own day divider immediately, not just after a refresh."""
+    yesterday = InterstitialNote(body="yesterday's note")
+    yesterday.created_at = datetime.now(UTC) - timedelta(days=1)
+    db_session.add(yesterday)
+    db_session.commit()
+
+    response = client.post("/journal/notes", data={"body": "today's note"})
+
+    assert response.status_code == HTTPStatus.CREATED
+    assert "day-divider" in response.text
+
+
+def test_post_creates_note_omits_day_divider_when_day_is_unchanged(
+    client: TestClient,
+    db_session: Session,
+) -> None:
+    _add_notes(db_session, ["earlier note today"])
+
+    response = client.post("/journal/notes", data={"body": "another note today"})
+
+    assert response.status_code == HTTPStatus.CREATED
+    assert "day-divider" not in response.text
 
 
 def test_post_empty_body_returns_422_and_creates_no_note(client: TestClient, db_session: Session) -> None:

@@ -3,9 +3,7 @@
 {% endif %}
 {% for note, day_label in rows %}
 {% if day_label %}
-<li class="day-divider sticky top-0 z-10 -mx-1 bg-bg/95 px-1 py-2 backdrop-blur-sm">
-  <p class="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-ink-faint">{{ day_label }}</p>
-</li>
+{% include "journal/_day_divider.html" %}
 {% endif %}
 {% include "journal/_note.html" %}
 {% endfor %}
